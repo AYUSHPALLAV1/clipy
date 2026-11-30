@@ -399,9 +399,9 @@ export function saveConfig(patch: Partial<StoredConfig>, env: NodeJS.ProcessEnv 
   const parsed = storedConfigSchema.safeParse(next);
   if (!parsed.success) throw new ConfigError(`Cannot save settings: ${describeIssues(parsed.error)}.`);
 
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const temp = `${path}.${randomBytes(6).toString("hex")}.tmp`;
   try {
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
     writeFileSync(temp, `${JSON.stringify(parsed.data, null, 2)}\n`, { mode: 0o600 });
     chmodSync(temp, 0o600);
     renameSync(temp, path);

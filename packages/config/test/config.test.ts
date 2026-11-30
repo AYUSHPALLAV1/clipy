@@ -436,6 +436,19 @@ describe("explainConfig", () => {
 });
 
 describe("saveConfig", () => {
+  it("throws a ConfigError when the settings folder cannot be created", () => {
+    // Point the config path at a directory that cannot be created: a file
+    // already exists where a parent folder would need to be.
+    const blocker = join(dir, "blocker");
+    writeFileSync(blocker, "");
+    // blocker is a file, so mkdir("blocker/clipy/config.json") must fail.
+    const blockedEnv = { CLIPY_LOCAL_CONFIG: join(blocker, "clipy", "config.json") };
+    const error = errorOf(() => saveConfig({ model: null }, blockedEnv));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.message).toMatch(/Cannot write the config file/);
+    expect(error.message).toContain(join(blocker, "clipy", "config.json"));
+  });
+
   it.skipIf(process.platform === "win32")("writes the file with mode 0600", () => {
     saveConfig({ model: { preset: "openrouter", apiKey: "sk-or" } }, env);
     expect(statSync(file).mode & 0o777).toBe(0o600);
